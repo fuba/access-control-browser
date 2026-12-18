@@ -67,7 +67,8 @@ async fn wheel_scrolls_page() {
     for _ in 0..5 {
         ws.send(Message::Text(
             json!({"kind":"mouse","type":"wheel","x":200,"y":200,"delta_x":0,"delta_y":400})
-                .to_string(),
+                .to_string()
+                .into(),
         ))
         .await
         .unwrap();

@@ -134,7 +134,7 @@ async fn webp_frames_and_static_dedupe() {
                     continue;
                 }
                 if first.is_none() {
-                    first = Some(b.clone());
+                    first = Some(b.to_vec());
                 }
                 total += 1;
             }

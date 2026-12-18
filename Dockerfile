@@ -6,7 +6,7 @@
 # build was taking ~1 hour on a 2-vCPU ubuntu-latest runner.
 
 # ---------- Stage 1: UI -----------------------------------------------------
-FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS ui-build
+FROM --platform=$BUILDPLATFORM node:22.24.0-bookworm-slim AS ui-build
 WORKDIR /ui
 COPY ui/package.json ui/package-lock.json ./
 RUN npm ci

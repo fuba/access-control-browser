@@ -240,7 +240,7 @@ async fn send<S>(ws: &mut S, body: serde_json::Value)
 where
     S: futures::Sink<Message, Error = tokio_tungstenite::tungstenite::Error> + Unpin,
 {
-    ws.send(Message::Text(body.to_string()))
+    ws.send(Message::Text(body.to_string().into()))
         .await
         .expect("ws send");
 }
