@@ -80,7 +80,7 @@ pub async fn spawn_static(
 
     let files = Arc::new(files);
     let app = Router::new().route(
-        "/*path",
+        "/{*path}",
         any({
             let files = files.clone();
             move |axum::extract::Path(path): axum::extract::Path<String>| {
