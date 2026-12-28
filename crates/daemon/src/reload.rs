@@ -8,7 +8,6 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use notify::Watcher;
 use notify_debouncer_full::new_debouncer;
 use tracing::{error, info};
 
@@ -64,10 +63,7 @@ pub fn spawn(path: PathBuf, poll_ms: u64, state: AppState) -> tokio::task::JoinH
                 return;
             }
         };
-        if let Err(e) = debouncer
-            .watcher()
-            .watch(&dir, notify::RecursiveMode::NonRecursive)
-        {
+        if let Err(e) = debouncer.watch(&dir, notify::RecursiveMode::NonRecursive) {
             error!(error = ?e, dir = ?dir, "failed to watch policy directory (falling back to poll loop)");
             poll_loop(path, 1000, state).await;
             return;

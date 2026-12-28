@@ -125,7 +125,6 @@ pub async fn delete(
 
 // Tiny non-secure unique id for sessions; not used for auth.
 fn uuid_like() -> String {
-    use rand::Rng;
-    let n: u128 = rand::thread_rng().gen();
+    let n: u128 = rand::random();
     format!("{n:032x}")
 }

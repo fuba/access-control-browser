@@ -48,7 +48,7 @@ async fn pump(socket: WebSocket, session: Arc<Session>) {
     // Send the cached most-recent frame (if any) so the subscriber sees
     // something even when the page is static.
     if let Some(cached) = session.last_frame.read().await.clone() {
-        let _ = sender.send(Message::Binary(cached)).await;
+        let _ = sender.send(Message::Binary(cached.into())).await;
     }
 
     // server -> client: forward JPEG frames as binary WS messages.
@@ -56,7 +56,7 @@ async fn pump(socket: WebSocket, session: Arc<Session>) {
         loop {
             match frames.recv().await {
                 Ok(bytes) => {
-                    if sender.send(Message::Binary(bytes)).await.is_err() {
+                    if sender.send(Message::Binary(bytes.into())).await.is_err() {
                         return;
                     }
                 }
