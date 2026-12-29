@@ -21,7 +21,7 @@ const REGEX_DFA_SIZE_LIMIT_BYTES: usize = 256 * 1024;
 #[derive(Debug, Error)]
 pub enum LoadError {
     #[error("yaml parse error: {0}")]
-    Parse(#[from] serde_yml::Error),
+    Parse(#[from] serde_saphyr::Error),
 
     #[error("duplicate rule name: {0}")]
     DuplicateRule(String),
@@ -60,13 +60,33 @@ pub fn load_policy_with_base(
     yaml: &str,
     base_dir: Option<&Path>,
 ) -> Result<CompiledPolicy, LoadError> {
-    let raw: PolicyConfig = serde_yml::from_str(yaml)?;
+    let raw: PolicyConfig = serde_saphyr::from_str_with_options(yaml, yaml_options())?;
     let mut compiled = compile(raw, etag_of(yaml))?;
     if let Some(base) = base_dir {
         compiled.server.log_file = resolve_relative(&compiled.server.log_file, base);
         compiled.chromium.user_data_dir = resolve_relative(&compiled.chromium.user_data_dir, base);
     }
     Ok(compiled)
+}
+
+/// Pin the YAML dialect to what the policy schema documents. The crate's
+/// defaults are more permissive (`yes`/`on` as booleans, `<<` merge keys,
+/// `39_100` as an integer), and a policy file should be rejected rather than
+/// guessed at.
+fn yaml_options() -> serde_saphyr::Options {
+    serde_saphyr::options! {
+        strict_booleans: true,
+        merge_keys: serde_saphyr::options::MergeKeyPolicy::Error,
+        allow_numeric_underscores: false,
+        leading_zero_numbers_as_strings: true,
+        lowercase_radix_prefixes_only: true,
+        ignore_binary_tag_for_string: true,
+        // A key with no value (`allowed_classes:`) reads as an empty list.
+        null_as_string: true,
+        // Errors are returned by /admin/reload and the event stream, which the
+        // agent can read; never embed an excerpt of the policy file in them.
+        with_snippet: false,
+    }
 }
 
 fn resolve_relative(p: &str, base: &Path) -> String {
